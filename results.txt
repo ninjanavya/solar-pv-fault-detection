@@ -47,12 +47,12 @@ Model saved
 
 MODEL COMPARISON:
                Model  Accuracy  Macro F1  Train seconds
-Logistic Regression    0.9422    0.9415         0.5340
-      Decision Tree    0.9900    0.9900         0.1922
-      Random Forest    0.9936    0.9936         1.3394
-                SVM    0.9792    0.9792         1.4323
-            XGBoost    0.9952    0.9952         1.4808
-    ANN (this work)    0.9844    0.9844        20.8436
+Logistic Regression    0.9422    0.9415         0.3995
+      Decision Tree    0.9900    0.9900         0.1396
+      Random Forest    0.9936    0.9936         1.0077
+                SVM    0.9792    0.9792         0.9259
+            XGBoost    0.9952    0.9952         1.0437
+    ANN (this work)    0.9844    0.9844        12.3107
 
 Random Forest feature importance: {'irr': np.float64(0.189), 'pvt': np.float64(0.069), 'idc1': np.float64(0.157), 'idc2': np.float64(0.208), 'vdc1': np.float64(0.077), 'vdc2': np.float64(0.3)}
 RF accuracy before engineered features: 0.9936 | after: 0.9962

@@ -1,40 +1,17 @@
-import numpy as np
-import joblib
-from tensorflow.keras.models import load_model
+"""CLI script for single-observation Solar PV fault prediction."""
 
-# Load saved model and scaler
-model = load_model("solar_pv_ann.keras")
-scaler = joblib.load("solar_pv_scaler.pkl")
+from pv_fault import BASE_DIR, DEFAULT_VALUES, load_assets, predict_fault
 
-# Class names
-class_names = [
-    "Normal",
-    "Short-Circuit",
-    "Degradation",
-    "Open-Circuit",
-    "Shadowing"
-]
 
-# Example solar PV sensor values
-sample = np.array([[
-    955.724,   # irradiance
-    46.0895,   # PV temperature
-    9.1298,    # DC current 1
-    8.7981,    # DC current 2
-    259.089,   # DC voltage 1
-    201.761    # DC voltage 2
-]])
+def main() -> None:
+    model, scaler = load_assets(BASE_DIR)
+    result = predict_fault(model, scaler, DEFAULT_VALUES)
 
-# Scale the input
-sample_scaled = scaler.transform(sample)
+    print("\nSolar PV Fault Prediction")
+    print("-------------------------")
+    print("Predicted Class:", result.predicted_class)
+    print(f"Confidence: {result.confidence_pct:.2f} %")
 
-# Predict
-prediction = model.predict(sample_scaled)
 
-predicted_class = np.argmax(prediction, axis=1)[0]
-confidence = np.max(prediction) * 100
-
-print("\nSolar PV Fault Prediction")
-print("-------------------------")
-print("Predicted Class:", class_names[predicted_class])
-print("Confidence:", round(confidence, 2), "%")
+if __name__ == "__main__":
+    main()
