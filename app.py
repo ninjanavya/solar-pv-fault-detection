@@ -5,9 +5,11 @@ from __future__ import annotations
 from datetime import datetime
 
 import altair as alt
+import numpy as np
 import pandas as pd
 import streamlit as st
 
+from pv_evaluation import DERIVED_FEATURES, add_engineered_features
 from pv_fault import (
     BASE_DIR,
     CLASS_META,
@@ -16,8 +18,8 @@ from pv_fault import (
     FEATURE_BOUNDS,
     FEATURE_LABELS,
     FEATURES,
-    load_assets,
-    load_evaluation_summary,
+    load_json_evaluation,
+    load_v3_assets,
     predict_batch,
     predict_fault,
     validate_sensor_inputs,
@@ -58,22 +60,32 @@ st.markdown(
 )
 
 st.title("☀️ Solar PV Fault Detection")
-st.caption("Supervised ANN classifier: 6 sensor inputs → 32 → 16 → 5 operating conditions")
+st.caption(
+    "V3 Engineered ANN classifier: 6 raw sensors + 5 inter-string features (11 inputs) → 32 → 16 → 5 operating conditions"
+)
 
 
 @st.cache_resource
 def get_assets():
-    return load_assets(BASE_DIR)
+    return load_v3_assets(BASE_DIR)
 
 
 @st.cache_data
-def get_eval_summary():
-    return load_evaluation_summary(BASE_DIR / "results.txt")
+def get_v3_evaluation():
+    return load_json_evaluation(BASE_DIR / "evaluation_v3_engineered.json")
+
+
+@st.cache_data
+def get_optional_evaluation(filename: str):
+    path = BASE_DIR / filename
+    if not path.exists():
+        return None
+    return load_json_evaluation(path)
 
 
 try:
     model, scaler = get_assets()
-except Exception as err:
+except (OSError, ValueError, RuntimeError, TypeError) as err:
     st.error(f"Failed to load model artifacts: {err}")
     st.stop()
 
@@ -87,7 +99,7 @@ if samples_path.exists():
             samples_df = candidate
         else:
             st.warning("samples.csv is missing required columns; manual input mode active.")
-    except Exception as err:
+    except (OSError, ValueError, pd.errors.EmptyDataError, pd.errors.ParserError) as err:
         st.warning(f"Could not read samples.csv ({err}); manual input mode active.")
 
 # Initialize session state
@@ -99,6 +111,8 @@ st.session_state.setdefault("result", None)
 st.session_state.setdefault("history", [])
 st.session_state.setdefault("batch_result", None)
 st.session_state.setdefault("batch_warnings", [])
+st.session_state.setdefault("batch_source", None)
+st.session_state.setdefault("last_uploaded_file_sig", None)
 
 
 def _matches_loaded_example(current: dict[str, float]) -> bool:
@@ -177,6 +191,8 @@ with tab_predict:
             try:
                 range_warnings = validate_sensor_inputs(input_vals)
                 pred_res = predict_fault(model, scaler, input_vals)
+                eng_row = add_engineered_features(pd.DataFrame([input_vals], columns=FEATURES)).iloc[0]
+                derived_vals = {feat: float(eng_row[feat]) for feat in DERIVED_FEATURES}
                 is_exact_example = _matches_loaded_example(input_vals)
                 true_cls = st.session_state["loaded_class"] if is_exact_example else None
                 if not is_exact_example:
@@ -189,6 +205,7 @@ with tab_predict:
                     "confidence": pred_res.confidence_pct,
                     "warnings": range_warnings,
                     "true_class": true_cls,
+                    "derived": derived_vals,
                 }
                 source = f"Example ({true_cls})" if true_cls else "Manual"
                 _record_history(input_vals, pred_res.predicted_class, pred_res.confidence_pct, source)
@@ -244,6 +261,20 @@ with tab_predict:
                 .properties(height=210)
             )
             st.altair_chart(prob_chart, width="stretch")
+
+            derived = res.get("derived")
+            if derived:
+                with st.expander("Computed Inter-String Features (11-feature V3 input)", expanded=False):
+                    derived_df = pd.DataFrame(
+                        [
+                            {"Feature": "v_diff (vdc1 - vdc2)", "Value": round(derived["v_diff"], 4)},
+                            {"Feature": "i_diff (idc1 - idc2)", "Value": round(derived["i_diff"], 4)},
+                            {"Feature": "p1 (idc1 * vdc1)", "Value": round(derived["p1"], 2)},
+                            {"Feature": "p2 (idc2 * vdc2)", "Value": round(derived["p2"], 2)},
+                            {"Feature": "p_diff (p1 - p2)", "Value": round(derived["p_diff"], 2)},
+                        ]
+                    )
+                    st.dataframe(derived_df, hide_index=True, width="stretch")
 
             true_cls = res.get("true_class")
             if true_cls:
@@ -302,23 +333,44 @@ with tab_batch:
             batch_out, batch_warn = predict_batch(model, scaler, samples_df)
             st.session_state["batch_result"] = batch_out
             st.session_state["batch_warnings"] = batch_warn
+            st.session_state["batch_source"] = "Demo Batch (samples.csv)"
         except ValueError as err:
             st.error(f"Batch validation failed: {err}")
 
     uploaded_file = st.file_uploader("Upload sensor readings CSV", type=["csv"])
-    if uploaded_file is not None:
-        try:
-            raw_df = pd.read_csv(uploaded_file)
-            batch_out, batch_warn = predict_batch(model, scaler, raw_df)
-            st.session_state["batch_result"] = batch_out
-            st.session_state["batch_warnings"] = batch_warn
-        except Exception as err:
-            st.session_state["batch_result"] = None
-            st.session_state["batch_warnings"] = []
-            st.error(f"Could not process uploaded CSV: {err}")
+    if uploaded_file is None:
+        st.session_state["last_uploaded_file_sig"] = None
+    else:
+        file_sig = (
+            uploaded_file.name,
+            uploaded_file.size,
+            getattr(uploaded_file, "file_id", None),
+        )
+        if file_sig != st.session_state.get("last_uploaded_file_sig"):
+            st.session_state["last_uploaded_file_sig"] = file_sig
+            try:
+                raw_df = pd.read_csv(uploaded_file)
+                batch_out, batch_warn = predict_batch(model, scaler, raw_df)
+                st.session_state["batch_result"] = batch_out
+                st.session_state["batch_warnings"] = batch_warn
+                st.session_state["batch_source"] = f"Uploaded CSV ({uploaded_file.name})"
+            except (
+                OSError,
+                ValueError,
+                KeyError,
+                UnicodeDecodeError,
+                pd.errors.EmptyDataError,
+                pd.errors.ParserError,
+            ) as err:
+                st.session_state["batch_result"] = None
+                st.session_state["batch_warnings"] = []
+                st.session_state["batch_source"] = None
+                st.error(f"Could not process uploaded CSV: {err}")
 
     batch_res = st.session_state.get("batch_result")
     if batch_res is not None:
+        if st.session_state.get("batch_source"):
+            st.caption(f"Showing results for: **{st.session_state['batch_source']}**")
         for warn in st.session_state.get("batch_warnings", []):
             st.warning(warn)
 
@@ -367,35 +419,46 @@ with tab_batch:
 # ── TAB 3: MODEL PERFORMANCE ──────────────────────────────────────────────────
 with tab_perf:
     try:
-        summary = get_eval_summary()
-    except Exception as err:
-        st.error(f"Could not load evaluation metrics from results.txt: {err}")
+        v3_eval = get_v3_evaluation()
+    except (OSError, ValueError, KeyError, TypeError) as err:
+        st.error(f"Could not load Phase 3 evaluation metrics from evaluation_v3_engineered.json: {err}")
     else:
-        st.subheader("Verified Test-Set Evaluation (Balanced 5,000-Sample Holdout)")
+        val_m = v3_eval["selected_model_validation_metrics"]
+        val_days = v3_eval["split"]["val_days"]
+        selected_name = v3_eval["artifacts_saved"]["selected_name"]
+
+        st.subheader("V3 Engineered ANN — Validation Split Evaluation")
+        st.info(
+            f"**Validation Split Only (Days {val_days}, {val_m['samples']:,} natural-distribution rows):** "
+            "Held-out test set has **not** been evaluated for V3 (`test_set_evaluated: false`); "
+            "these validation metrics do not establish test-set generalization."
+        )
+
         k1, k2, k3, k4 = st.columns(4)
         k1.metric(
-            "Test Accuracy",
-            f"{summary['test_accuracy'] * 100:.2f}%",
-            f"{summary['correct_samples']:,} / {summary['total_samples']:,} correct",
+            "Validation Accuracy",
+            f"{val_m['accuracy'] * 100:.2f}%",
+            f"{val_m['correct']:,} / {val_m['samples']:,} correct",
         )
-        k2.metric("Test Loss", f"{summary['test_loss']:.4f}")
-        if summary["final_val_acc"] is not None:
-            k3.metric("Validation Accuracy", f"{summary['final_val_acc'] * 100:.2f}%")
-        if summary["final_train_acc"] is not None:
-            k4.metric("Training Accuracy", f"{summary['final_train_acc'] * 100:.2f}%")
+        k2.metric("Validation Macro F1", f"{val_m['macro_f1']:.4f}")
+        k3.metric("Validation Macro PR-AUC", f"{val_m['macro_pr_auc']:.4f}")
+        k4.metric(
+            "Normal → Shadowing FA",
+            f"{val_m['normal_shadow_errors']['normal_to_shadowing']:,}",
+            f"Loss: {val_m['sparse_categorical_crossentropy_loss']:.4f}",
+        )
 
         st.caption(
-            "All metrics above are parsed directly from results.txt. "
-            "Note: Evaluated on a balanced test set (1,000 rows/class); in natural field prevalence "
-            "(~84.7% Normal), precision for rare faults will differ."
+            f"Active model: `{selected_name}` ({v3_eval['artifacts_saved']['trainable_params']} trainable params, "
+            "11 inputs). Metrics parsed directly from `evaluation_v3_engineered.json`."
         )
         st.divider()
 
         viz_left, viz_right = st.columns(2, gap="large")
 
         with viz_left:
-            st.subheader("Confusion Matrix (Actual vs. Predicted)")
-            cm = summary["confusion_matrix"]
+            st.subheader("Validation Confusion Matrix (Actual vs. Predicted)")
+            cm = np.array(val_m["confusion_matrix"]["counts"], dtype=int)
             cm_records = [
                 {
                     "Actual": CLASS_NAMES[r],
@@ -423,30 +486,39 @@ with tab_perf:
                 ),
             )
             st.altair_chart((heatmap + text_layer).properties(height=340), width="stretch")
+            shad_deg = int(cm[CLASS_NAMES.index("Shadowing"), CLASS_NAMES.index("Degradation")])
             st.caption(
-                f"**Error concentration:** {summary['normal_shadow_errors']} of "
-                f"{summary['total_errors']} misclassifications are Normal ↔ Shadowing."
+                f"**Key errors (Validation):** {val_m['normal_shadow_errors']['normal_to_shadowing']:,} "
+                f"Normal → Shadowing false alarms · {shad_deg:,} Shadowing → Degradation errors."
             )
 
         with viz_right:
-            st.subheader("Per-Class Precision, Recall & F1 (%)")
+            st.subheader("Validation Per-Class Precision, Recall, F1 & PR-AUC")
             metric_records = []
+            table_rows = []
             for cls in CLASS_NAMES:
-                prec, rec, f1, _ = summary["per_class"][cls]
+                cls_stats = val_m["per_class"][cls]
+                prec = round(cls_stats["precision"] * 100.0, 2)
+                rec = round(cls_stats["recall"] * 100.0, 2)
+                f1 = round(cls_stats["f1"] * 100.0, 2)
+                pr_auc = round(cls_stats["pr_auc"] * 100.0, 2)
                 metric_records.extend(
                     [
                         {"Class": cls, "Metric": "Precision", "Score (%)": prec},
                         {"Class": cls, "Metric": "Recall", "Score (%)": rec},
                         {"Class": cls, "Metric": "F1-Score", "Score (%)": f1},
+                        {"Class": cls, "Metric": "PR-AUC", "Score (%)": pr_auc},
                     ]
                 )
+                table_rows.append((cls, prec, rec, f1, pr_auc, int(cls_stats["support"])))
+
             metric_df = pd.DataFrame(metric_records)
             prf_chart = (
                 alt.Chart(metric_df)
                 .mark_bar()
                 .encode(
                     x=alt.X("Class:N", sort=CLASS_NAMES, title=None),
-                    y=alt.Y("Score (%):Q", scale=alt.Scale(domain=[90, 100])),
+                    y=alt.Y("Score (%):Q", scale=alt.Scale(domain=[0, 100])),
                     xOffset="Metric:N",
                     color=alt.Color("Metric:N"),
                     tooltip=["Class", "Metric", "Score (%)"],
@@ -456,64 +528,93 @@ with tab_perf:
             st.altair_chart(prf_chart, width="stretch")
 
             perf_table = pd.DataFrame(
-                [(cls, *summary["per_class"][cls]) for cls in CLASS_NAMES],
-                columns=["Class", "Precision (%)", "Recall (%)", "F1 (%)", "Support"],
+                table_rows,
+                columns=["Class", "Precision (%)", "Recall (%)", "F1 (%)", "PR-AUC (%)", "Support"],
             )
             st.dataframe(perf_table, hide_index=True, width="stretch")
 
         st.divider()
-        bench_left, bench_right = st.columns(2, gap="large")
+        ab_left, ab_right = st.columns(2, gap="large")
 
-        with bench_left:
-            if summary["comparison"]:
-                st.subheader("Benchmark vs. Classical ML")
-                comp_df = pd.DataFrame(summary["comparison"])
-                comp_chart = (
-                    alt.Chart(comp_df)
+        with ab_left:
+            st.subheader("Phase 3 Feature Ablation (Validation Only)")
+            ab_rows = []
+            for arm in v3_eval.get("ablation_study_validation", []):
+                ab_rows.append(
+                    {
+                        "Experiment": arm["name"],
+                        "Features": arm["feature_count"],
+                        "Arch": "×".join(str(x) for x in arm["hidden_layers"]),
+                        "Val Acc (%)": round(arm["val_accuracy"] * 100.0, 2),
+                        "Val Macro F1": round(arm["val_macro_f1"], 4),
+                        "Normal→Shadow FA": arm["val_normal_to_shadowing_errors"],
+                        "Shadow→Deg": arm["val_shadowing_to_degradation_errors"],
+                    }
+                )
+            ab_df = pd.DataFrame(ab_rows)
+            if not ab_df.empty:
+                ab_chart = (
+                    alt.Chart(ab_df)
                     .mark_bar(cornerRadiusEnd=4)
                     .encode(
-                        x=alt.X("Accuracy (%):Q", scale=alt.Scale(domain=[90, 100])),
-                        y=alt.Y("Model:N", sort="-x", title=None),
+                        x=alt.X("Val Macro F1:Q", scale=alt.Scale(domain=[0.95, 1.0])),
+                        y=alt.Y("Experiment:N", sort="-x", title=None),
                         color=alt.condition(
-                            alt.datum.Model == "ANN (this work)",
-                            alt.value("#f59e0b"),
+                            alt.datum.Experiment == selected_name,
+                            alt.value("#10b981"),
                             alt.value("#3b82f6"),
                         ),
-                        tooltip=["Model", "Accuracy (%)", "Macro F1", "Train Time (s)"],
-                    )
-                    .properties(height=250)
-                )
-                st.altair_chart(comp_chart, width="stretch")
-                st.dataframe(comp_df, hide_index=True, width="stretch")
-
-        with bench_right:
-            if summary["feature_importance"]:
-                st.subheader("Random Forest Feature Importance")
-                fi_df = pd.DataFrame(
-                    [
-                        {"Feature": k, "Importance": v}
-                        for k, v in summary["feature_importance"].items()
-                    ]
-                )
-                fi_chart = (
-                    alt.Chart(fi_df)
-                    .mark_bar(cornerRadiusEnd=4, color="#6366f1")
-                    .encode(
-                        x=alt.X("Importance:Q"),
-                        y=alt.Y("Feature:N", sort="-x", title=None),
-                        tooltip=["Feature", "Importance"],
+                        tooltip=[
+                            "Experiment",
+                            "Features",
+                            "Val Acc (%)",
+                            "Val Macro F1",
+                            "Normal→Shadow FA",
+                            "Shadow→Deg",
+                        ],
                     )
                     .properties(height=210)
                 )
-                st.altair_chart(fi_chart, width="stretch")
+                st.altair_chart(ab_chart, width="stretch")
+                st.dataframe(ab_df, hide_index=True, width="stretch")
 
-            if summary["net_sizes"]:
-                st.subheader("ANN Hidden-Layer Size Ablation")
-                st.dataframe(
-                    pd.DataFrame(summary["net_sizes"]),
-                    hide_index=True,
-                    width="stretch",
+        with ab_right:
+            st.subheader("Preserved V1 vs. V2 Day-Block Test Benchmarks")
+            hist_rows = []
+            v1_eval = get_optional_evaluation("evaluation.json")
+            v2_eval = get_optional_evaluation("evaluation_v2.json")
+            if v1_eval and "test_metrics" in v1_eval:
+                m1 = v1_eval["test_metrics"]
+                hist_rows.append(
+                    {
+                        "Model": "V1 Legacy ANN (6 feat, balanced split)",
+                        "Split": "Day-Block Test",
+                        "Accuracy (%)": round(m1["accuracy"] * 100.0, 2),
+                        "Macro F1": round(m1["macro_f1"], 4),
+                        "Macro PR-AUC": round(m1["macro_pr_auc"], 4),
+                        "Normal→Shadow FA": m1["normal_shadow_errors"]["normal_to_shadowing"],
+                    }
                 )
+            if v2_eval and "test_metrics" in v2_eval:
+                m2 = v2_eval["test_metrics"]
+                hist_rows.append(
+                    {
+                        "Model": "V2 Fresh ANN (6 feat, day-block train)",
+                        "Split": "Day-Block Test",
+                        "Accuracy (%)": round(m2["accuracy"] * 100.0, 2),
+                        "Macro F1": round(m2["macro_f1"], 4),
+                        "Macro PR-AUC": round(m2["macro_pr_auc"], 4),
+                        "Normal→Shadow FA": m2["normal_shadow_errors"]["normal_to_shadowing"],
+                    }
+                )
+            if hist_rows:
+                st.dataframe(pd.DataFrame(hist_rows), hide_index=True, width="stretch")
+                st.caption(
+                    "V1 and V2 figures above were evaluated on the held-out day-block test set "
+                    "(Days `[7, 10, 15]`, `257,231` rows). V3 test evaluation is intentionally deferred."
+                )
+            else:
+                st.caption("V1/V2 test benchmark JSON files not found.")
 
 # ── TAB 4: HOW IT WORKS ───────────────────────────────────────────────────────
 with tab_how:
@@ -522,22 +623,23 @@ with tab_how:
         """
 | Step | Detail |
 |------|--------|
-| **Raw data** | 1,373,798 rows from two MATLAB sensor files (`dataset_elec.mat` + `dataset_amb.mat`) |
-| **Balancing** | Sampled without replacement to **5,000 rows per class** (25,000 total, 0 duplicates) |
-| **Split** | Stratified 80 / 20 train-test split → 20,000 train / 5,000 test (0 overlapping rows) |
-| **Scaling** | `StandardScaler` fit on **training set only**, applied to train, test, and inference |
-| **Model** | ANN with **837 trainable parameters** |
-| **Output** | 5-class softmax probabilities (`Normal`, `Short-Circuit`, `Degradation`, `Open-Circuit`, `Shadowing`) |
+| **Raw data** | 1,373,798 rows across 16 solar days (`dataset_elec.mat` + `dataset_amb.mat`) |
+| **Leakage-free split** | Whole solar-day block split at nighttime midpoints (`10` train / `3` val / `3` test days, 0 overlapping rows) |
+| **Feature engineering** | 6 raw sensors + 5 row-wise inter-string features (`v_diff`, `i_diff`, `p1`, `p2`, `p_diff`) |
+| **Train-only balancing** | Majority capping without replacement (`Normal: 60,000`, `Shadowing: 15,000`) + square-root damped class weights on training data only |
+| **Scaling** | `StandardScaler` fit on **raw training split only** (`857,533` rows × 11 features) |
+| **Active model (V3)** | Compact ANN with **997 trainable parameters** (`11 → 32 → 16 → 5`) |
+| **Output** | 5-class softmax scores (`Normal`, `Short-Circuit`, `Degradation`, `Open-Circuit`, `Shadowing`) |
 """
     )
 
-    st.subheader("Network Architecture")
+    st.subheader("Network Architecture (V3 Engineered)")
     st.markdown(
         """
 ```
-Input  (6 features)
+Input  (11 features: irr, pvt, idc1, idc2, vdc1, vdc2, v_diff, i_diff, p1, p2, p_diff)
   │
-Dense(32, activation='relu')      → 224 params
+Dense(32, activation='relu')      → 384 params
   │
 Dense(16, activation='relu')      → 528 params
   │
@@ -545,12 +647,11 @@ Dense(5,  activation='softmax')   →  85 params
 ```
 
 | Hyperparameter | Value |
-|----------------|-------|
-| Optimizer | Adam |
+|---|---|
+| Optimizer | Adam (`lr = 1e-3` with `ReduceLROnPlateau`) |
 | Loss | Sparse Categorical Cross-Entropy |
-| Batch size | 64 |
-| Epochs | 20 (`validation_split=0.2`) |
-| Total parameters | 837 |
+| Batch size | 256 (`EarlyStopping` patience = 6 on `val_loss`) |
+| Total parameters | 997 |
 """
     )
 

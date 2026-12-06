@@ -1,0 +1,822 @@
+{
+  "generated_at_utc": "2026-12-06T16:46:26.978165+00:00",
+  "mode": "evaluate_existing_ann",
+  "artifacts_evaluated": {
+    "model_path": "solar_pv_ann.keras",
+    "scaler_path": "solar_pv_scaler.pkl",
+    "trainable_params": 837,
+    "artifacts_modified": false
+  },
+  "split": {
+    "strategy": "nighttime_midpoint_solar_day_block_split",
+    "num_solar_days": 16,
+    "irr_threshold_wm2": 5.0,
+    "min_dark_stretch_rows": 1000,
+    "train_days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      8,
+      11,
+      12,
+      13
+    ],
+    "val_days": [
+      6,
+      9,
+      14
+    ],
+    "test_days": [
+      7,
+      10,
+      15
+    ],
+    "overlapping_rows_across_splits": 0,
+    "cross_split_day_transitions": 8,
+    "min_cross_split_night_buffer_rows": 41906,
+    "day_summaries": [
+      {
+        "day": 0,
+        "start_idx": 0,
+        "end_idx": 89458,
+        "rows": 89459,
+        "left_night_buffer_rows": null,
+        "right_night_buffer_rows": 22027,
+        "class_counts": {
+          "Normal": 74258,
+          "Short-Circuit": 0,
+          "Degradation": 0,
+          "Open-Circuit": 0,
+          "Shadowing": 15201
+        }
+      },
+      {
+        "day": 1,
+        "start_idx": 89459,
+        "end_idx": 174483,
+        "rows": 85025,
+        "left_night_buffer_rows": 22029,
+        "right_night_buffer_rows": 24382,
+        "class_counts": {
+          "Normal": 69692,
+          "Short-Circuit": 0,
+          "Degradation": 0,
+          "Open-Circuit": 0,
+          "Shadowing": 15333
+        }
+      },
+      {
+        "day": 2,
+        "start_idx": 174484,
+        "end_idx": 260451,
+        "rows": 85968,
+        "left_night_buffer_rows": 24383,
+        "right_night_buffer_rows": 23679,
+        "class_counts": {
+          "Normal": 73444,
+          "Short-Circuit": 0,
+          "Degradation": 0,
+          "Open-Circuit": 0,
+          "Shadowing": 12524
+        }
+      },
+      {
+        "day": 3,
+        "start_idx": 260452,
+        "end_idx": 346551,
+        "rows": 86100,
+        "left_night_buffer_rows": 23680,
+        "right_night_buffer_rows": 23728,
+        "class_counts": {
+          "Normal": 70444,
+          "Short-Circuit": 0,
+          "Degradation": 0,
+          "Open-Circuit": 0,
+          "Shadowing": 15656
+        }
+      },
+      {
+        "day": 4,
+        "start_idx": 346552,
+        "end_idx": 432859,
+        "rows": 86308,
+        "left_night_buffer_rows": 23730,
+        "right_night_buffer_rows": 23180,
+        "class_counts": {
+          "Normal": 73658,
+          "Short-Circuit": 0,
+          "Degradation": 0,
+          "Open-Circuit": 0,
+          "Shadowing": 12650
+        }
+      },
+      {
+        "day": 5,
+        "start_idx": 432860,
+        "end_idx": 517749,
+        "rows": 84890,
+        "left_night_buffer_rows": 23181,
+        "right_night_buffer_rows": 22049,
+        "class_counts": {
+          "Normal": 73968,
+          "Short-Circuit": 0,
+          "Degradation": 0,
+          "Open-Circuit": 0,
+          "Shadowing": 10922
+        }
+      },
+      {
+        "day": 6,
+        "start_idx": 517750,
+        "end_idx": 604404,
+        "rows": 86655,
+        "left_night_buffer_rows": 22051,
+        "right_night_buffer_rows": 21740,
+        "class_counts": {
+          "Normal": 73068,
+          "Short-Circuit": 0,
+          "Degradation": 0,
+          "Open-Circuit": 0,
+          "Shadowing": 13587
+        }
+      },
+      {
+        "day": 7,
+        "start_idx": 604405,
+        "end_idx": 690843,
+        "rows": 86439,
+        "left_night_buffer_rows": 21741,
+        "right_night_buffer_rows": 21923,
+        "class_counts": {
+          "Normal": 74855,
+          "Short-Circuit": 0,
+          "Degradation": 0,
+          "Open-Circuit": 0,
+          "Shadowing": 11584
+        }
+      },
+      {
+        "day": 8,
+        "start_idx": 690844,
+        "end_idx": 777569,
+        "rows": 86726,
+        "left_night_buffer_rows": 21925,
+        "right_night_buffer_rows": 20952,
+        "class_counts": {
+          "Normal": 74559,
+          "Short-Circuit": 0,
+          "Degradation": 1779,
+          "Open-Circuit": 4,
+          "Shadowing": 10384
+        }
+      },
+      {
+        "day": 9,
+        "start_idx": 777570,
+        "end_idx": 863672,
+        "rows": 86103,
+        "left_night_buffer_rows": 20954,
+        "right_night_buffer_rows": 21210,
+        "class_counts": {
+          "Normal": 69592,
+          "Short-Circuit": 0,
+          "Degradation": 2695,
+          "Open-Circuit": 1,
+          "Shadowing": 13815
+        }
+      },
+      {
+        "day": 10,
+        "start_idx": 863673,
+        "end_idx": 949194,
+        "rows": 85522,
+        "left_night_buffer_rows": 21211,
+        "right_night_buffer_rows": 21060,
+        "class_counts": {
+          "Normal": 73839,
+          "Short-Circuit": 0,
+          "Degradation": 0,
+          "Open-Circuit": 0,
+          "Shadowing": 11683
+        }
+      },
+      {
+        "day": 11,
+        "start_idx": 949195,
+        "end_idx": 1033391,
+        "rows": 84197,
+        "left_night_buffer_rows": 21062,
+        "right_night_buffer_rows": 20795,
+        "class_counts": {
+          "Normal": 70324,
+          "Short-Circuit": 1226,
+          "Degradation": 1221,
+          "Open-Circuit": 1199,
+          "Shadowing": 10227
+        }
+      },
+      {
+        "day": 12,
+        "start_idx": 1033392,
+        "end_idx": 1117172,
+        "rows": 83781,
+        "left_night_buffer_rows": 20796,
+        "right_night_buffer_rows": 20983,
+        "class_counts": {
+          "Normal": 69160,
+          "Short-Circuit": 1232,
+          "Degradation": 1222,
+          "Open-Circuit": 1206,
+          "Shadowing": 10961
+        }
+      },
+      {
+        "day": 13,
+        "start_idx": 1117173,
+        "end_idx": 1202251,
+        "rows": 85079,
+        "left_night_buffer_rows": 20985,
+        "right_night_buffer_rows": 22326,
+        "class_counts": {
+          "Normal": 72473,
+          "Short-Circuit": 1180,
+          "Degradation": 1184,
+          "Open-Circuit": 1204,
+          "Shadowing": 9038
+        }
+      },
+      {
+        "day": 14,
+        "start_idx": 1202252,
+        "end_idx": 1288527,
+        "rows": 86276,
+        "left_night_buffer_rows": 22328,
+        "right_night_buffer_rows": 22385,
+        "class_counts": {
+          "Normal": 74718,
+          "Short-Circuit": 1179,
+          "Degradation": 1093,
+          "Open-Circuit": 1205,
+          "Shadowing": 8081
+        }
+      },
+      {
+        "day": 15,
+        "start_idx": 1288528,
+        "end_idx": 1373797,
+        "rows": 85270,
+        "left_night_buffer_rows": 22386,
+        "right_night_buffer_rows": null,
+        "class_counts": {
+          "Normal": 74879,
+          "Short-Circuit": 1182,
+          "Degradation": 1177,
+          "Open-Circuit": 1205,
+          "Shadowing": 6827
+        }
+      }
+    ],
+    "distributions": {
+      "raw_full": {
+        "total_rows": 1373798,
+        "counts": {
+          "Normal": 1162931,
+          "Short-Circuit": 5999,
+          "Degradation": 10371,
+          "Open-Circuit": 6024,
+          "Shadowing": 188473
+        },
+        "shares_pct": {
+          "Normal": 84.6508,
+          "Short-Circuit": 0.4367,
+          "Degradation": 0.7549,
+          "Open-Circuit": 0.4385,
+          "Shadowing": 13.7191
+        }
+      },
+      "train_natural": {
+        "total_rows": 857533,
+        "counts": {
+          "Normal": 721980,
+          "Short-Circuit": 3638,
+          "Degradation": 5406,
+          "Open-Circuit": 3613,
+          "Shadowing": 122896
+        },
+        "shares_pct": {
+          "Normal": 84.1927,
+          "Short-Circuit": 0.4242,
+          "Degradation": 0.6304,
+          "Open-Circuit": 0.4213,
+          "Shadowing": 14.3313
+        }
+      },
+      "val_natural": {
+        "total_rows": 259034,
+        "counts": {
+          "Normal": 217378,
+          "Short-Circuit": 1179,
+          "Degradation": 3788,
+          "Open-Circuit": 1206,
+          "Shadowing": 35483
+        },
+        "shares_pct": {
+          "Normal": 83.9187,
+          "Short-Circuit": 0.4552,
+          "Degradation": 1.4624,
+          "Open-Circuit": 0.4656,
+          "Shadowing": 13.6982
+        }
+      },
+      "test_natural": {
+        "total_rows": 257231,
+        "counts": {
+          "Normal": 223573,
+          "Short-Circuit": 1182,
+          "Degradation": 1177,
+          "Open-Circuit": 1205,
+          "Shadowing": 30094
+        },
+        "shares_pct": {
+          "Normal": 86.9153,
+          "Short-Circuit": 0.4595,
+          "Degradation": 0.4576,
+          "Open-Circuit": 0.4685,
+          "Shadowing": 11.6992
+        }
+      }
+    }
+  },
+  "training_balancing_policy": {
+    "applied_to": "train_only",
+    "max_per_class_cap": 15000,
+    "replace": false,
+    "seed": 42,
+    "before_counts": {
+      "Normal": 721980,
+      "Short-Circuit": 3638,
+      "Degradation": 5406,
+      "Open-Circuit": 3613,
+      "Shadowing": 122896
+    },
+    "after_counts": {
+      "Normal": 15000,
+      "Short-Circuit": 3638,
+      "Degradation": 5406,
+      "Open-Circuit": 3613,
+      "Shadowing": 15000
+    },
+    "total_training_rows_after": 42657,
+    "duplicate_rows_after": 0,
+    "class_weights": {
+      "Normal": 0.56876,
+      "Short-Circuit": 2.34508,
+      "Degradation": 1.578135,
+      "Open-Circuit": 2.361306,
+      "Shadowing": 0.56876
+    }
+  },
+  "legacy_artifact_overlap_audit": {
+    "legacy_x_train_total_rows": 20000,
+    "legacy_x_train_rows_in_new_test_set": 3427,
+    "note": "The existing solar_pv_ann.keras was previously trained on 20,000 rows sampled randomly across all 16 solar days. Both full new-test metrics and legacy-train-excluded subset metrics are reported below; full leakage-free model performance requires retraining on the new day-block train split."
+  },
+  "validation_metrics": {
+    "samples": 259034,
+    "correct": 245456,
+    "total_errors": 13578,
+    "accuracy": 0.947582,
+    "macro_precision": 0.934044,
+    "macro_recall": 0.985451,
+    "macro_f1": 0.955489,
+    "macro_pr_auc": 0.992774,
+    "weighted_precision": 0.960994,
+    "weighted_recall": 0.947582,
+    "weighted_f1": 0.950784,
+    "weighted_pr_auc": 0.995009,
+    "normal_shadow_errors": {
+      "normal_to_shadowing": 13171,
+      "shadowing_to_normal": 288,
+      "combined": 13459
+    },
+    "per_class": {
+      "Normal": {
+        "class_id": 0,
+        "precision": 0.998592,
+        "recall": 0.939313,
+        "f1": 0.968046,
+        "pr_auc": 0.999219,
+        "support": 217378
+      },
+      "Short-Circuit": {
+        "class_id": 1,
+        "precision": 0.966393,
+        "recall": 1.0,
+        "f1": 0.98291,
+        "pr_auc": 0.997334,
+        "support": 1179
+      },
+      "Degradation": {
+        "class_id": 2,
+        "precision": 0.98056,
+        "recall": 0.99868,
+        "f1": 0.989537,
+        "pr_auc": 0.998745,
+        "support": 3788
+      },
+      "Open-Circuit": {
+        "class_id": 3,
+        "precision": 0.997519,
+        "recall": 1.0,
+        "f1": 0.998758,
+        "pr_auc": 1.0,
+        "support": 1206
+      },
+      "Shadowing": {
+        "class_id": 4,
+        "precision": 0.727156,
+        "recall": 0.989262,
+        "f1": 0.838197,
+        "pr_auc": 0.968574,
+        "support": 35483
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Normal",
+        "Short-Circuit",
+        "Degradation",
+        "Open-Circuit",
+        "Shadowing"
+      ],
+      "counts": [
+        [
+          204186,
+          0,
+          21,
+          0,
+          13171
+        ],
+        [
+          0,
+          1179,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          3783,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1206,
+          0
+        ],
+        [
+          288,
+          38,
+          54,
+          1,
+          35102
+        ]
+      ],
+      "row_normalized": [
+        [
+          0.939313,
+          0.0,
+          9.7e-05,
+          0.0,
+          0.06059
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.000792,
+          0.99868,
+          0.000528,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.008117,
+          0.001071,
+          0.001522,
+          2.8e-05,
+          0.989262
+        ]
+      ]
+    },
+    "sparse_categorical_crossentropy_loss": 0.124263
+  },
+  "test_metrics": {
+    "samples": 257231,
+    "correct": 242766,
+    "total_errors": 14465,
+    "accuracy": 0.943766,
+    "macro_precision": 0.912789,
+    "macro_recall": 0.98056,
+    "macro_f1": 0.941391,
+    "macro_pr_auc": 0.989831,
+    "weighted_precision": 0.958769,
+    "weighted_recall": 0.943766,
+    "weighted_f1": 0.94776,
+    "weighted_pr_auc": 0.994084,
+    "normal_shadow_errors": {
+      "normal_to_shadowing": 13408,
+      "shadowing_to_normal": 912,
+      "combined": 14320
+    },
+    "per_class": {
+      "Normal": {
+        "class_id": 0,
+        "precision": 0.995679,
+        "recall": 0.939975,
+        "f1": 0.967025,
+        "pr_auc": 0.999088,
+        "support": 223573
+      },
+      "Short-Circuit": {
+        "class_id": 1,
+        "precision": 0.942584,
+        "recall": 1.0,
+        "f1": 0.970443,
+        "pr_auc": 0.998895,
+        "support": 1182
+      },
+      "Degradation": {
+        "class_id": 2,
+        "precision": 0.94146,
+        "recall": 0.997451,
+        "f1": 0.968647,
+        "pr_auc": 0.994719,
+        "support": 1177
+      },
+      "Open-Circuit": {
+        "class_id": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "pr_auc": 1.0,
+        "support": 1205
+      },
+      "Shadowing": {
+        "class_id": 4,
+        "precision": 0.68422,
+        "recall": 0.965375,
+        "f1": 0.800838,
+        "pr_auc": 0.956453,
+        "support": 30094
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Normal",
+        "Short-Circuit",
+        "Degradation",
+        "Open-Circuit",
+        "Shadowing"
+      ],
+      "counts": [
+        [
+          210153,
+          0,
+          12,
+          0,
+          13408
+        ],
+        [
+          0,
+          1182,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          1174,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1205,
+          0
+        ],
+        [
+          912,
+          69,
+          61,
+          0,
+          29052
+        ]
+      ],
+      "row_normalized": [
+        [
+          0.939975,
+          0.0,
+          5.4e-05,
+          0.0,
+          0.059971
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.002549,
+          0.997451,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.030305,
+          0.002293,
+          0.002027,
+          0.0,
+          0.965375
+        ]
+      ]
+    },
+    "sparse_categorical_crossentropy_loss": 0.13955
+  },
+  "test_metrics_excluding_legacy_train_rows": {
+    "samples": 253804,
+    "correct": 239413,
+    "total_errors": 14391,
+    "accuracy": 0.943299,
+    "macro_precision": 0.887658,
+    "macro_recall": 0.980575,
+    "macro_f1": 0.927434,
+    "macro_pr_auc": 0.988667,
+    "weighted_precision": 0.95871,
+    "weighted_recall": 0.943299,
+    "weighted_f1": 0.947414,
+    "weighted_pr_auc": 0.994082,
+    "normal_shadow_errors": {
+      "normal_to_shadowing": 13364,
+      "shadowing_to_normal": 884,
+      "combined": 14248
+    },
+    "per_class": {
+      "Normal": {
+        "class_id": 0,
+        "precision": 0.995797,
+        "recall": 0.939963,
+        "f1": 0.967075,
+        "pr_auc": 0.999109,
+        "support": 222797
+      },
+      "Short-Circuit": {
+        "class_id": 1,
+        "precision": 0.852321,
+        "recall": 1.0,
+        "f1": 0.920273,
+        "pr_auc": 0.996554,
+        "support": 404
+      },
+      "Degradation": {
+        "class_id": 2,
+        "precision": 0.909765,
+        "recall": 0.99729,
+        "f1": 0.951519,
+        "pr_auc": 0.991654,
+        "support": 738
+      },
+      "Open-Circuit": {
+        "class_id": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "pr_auc": 1.0,
+        "support": 400
+      },
+      "Shadowing": {
+        "class_id": 4,
+        "precision": 0.680409,
+        "recall": 0.96562,
+        "f1": 0.798305,
+        "pr_auc": 0.956018,
+        "support": 29465
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Normal",
+        "Short-Circuit",
+        "Degradation",
+        "Open-Circuit",
+        "Shadowing"
+      ],
+      "counts": [
+        [
+          209421,
+          0,
+          12,
+          0,
+          13364
+        ],
+        [
+          0,
+          404,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          736,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          400,
+          0
+        ],
+        [
+          884,
+          68,
+          61,
+          0,
+          28452
+        ]
+      ],
+      "row_normalized": [
+        [
+          0.939963,
+          0.0,
+          5.4e-05,
+          0.0,
+          0.059983
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.00271,
+          0.99729,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.030002,
+          0.002308,
+          0.00207,
+          0.0,
+          0.96562
+        ]
+      ]
+    },
+    "sparse_categorical_crossentropy_loss": 0.140674
+  }
+}

@@ -19,27 +19,42 @@ class TestStreamlitApp(unittest.TestCase):
         self.assertEqual(len(at.tabs), 4)
         self.assertEqual(len(at.number_input), 6)
 
+        # Verify V3 validation-only dashboard metrics render without test-set claims
+        info_msgs = [i.value for i in at.info]
+        self.assertTrue(any("test_set_evaluated: false" in m for m in info_msgs))
+        metric_labels = [m.label for m in at.metric]
+        self.assertIn("Validation Accuracy", metric_labels)
+        self.assertIn("Validation Macro F1", metric_labels)
+        self.assertIn("Validation Macro PR-AUC", metric_labels)
+
     def test_prediction_history_and_batch_demo(self) -> None:
         at = AppTest.from_file(str(BASE_DIR / "app.py"), default_timeout=60)
         at.run()
 
         # Run one individual prediction -> populates session history
-        [b for b in at.button if "Predict" in b.label][0].click().run()
+        next(b for b in at.button if "Predict" in b.label).click().run()
         self.assertFalse(at.exception)
         self.assertEqual(len(at.session_state["history"]), 1)
 
         # Clear history
-        [b for b in at.button if "Clear History" in b.label][0].click().run()
+        next(b for b in at.button if "Clear History" in b.label).click().run()
         self.assertFalse(at.exception)
         self.assertEqual(len(at.session_state["history"]), 0)
 
         # Run demo batch prediction
-        [b for b in at.button if "Demo Batch" in b.label][0].click().run()
+        next(b for b in at.button if "Demo Batch" in b.label).click().run()
         self.assertFalse(at.exception)
         batch_df = at.session_state["batch_result"]
         self.assertIsNotNone(batch_df)
         self.assertEqual(len(batch_df), 15)
         self.assertTrue(batch_df["match"].all())
+        self.assertEqual(at.session_state["batch_source"], "Demo Batch (samples.csv)")
+
+        # Unrelated rerun (predicting in Tab 1) preserves demo batch result and source
+        next(b for b in at.button if "Predict" in b.label).click().run()
+        self.assertFalse(at.exception)
+        self.assertEqual(at.session_state["batch_source"], "Demo Batch (samples.csv)")
+        self.assertEqual(len(at.session_state["batch_result"]), 15)
 
     def test_load_example_and_predict_normal_and_shadowing(self) -> None:
         for target_cls in ("Normal", "Shadowing"):
@@ -48,11 +63,11 @@ class TestStreamlitApp(unittest.TestCase):
                 at.run()
 
                 at.selectbox[0].select(target_cls).run()
-                load_btn = [b for b in at.button if "Load" in b.label][0]
+                load_btn = next(b for b in at.button if "Load" in b.label)
                 load_btn.click().run()
                 self.assertFalse(at.exception)
 
-                pred_btn = [b for b in at.button if "Predict" in b.label][0]
+                pred_btn = next(b for b in at.button if "Predict" in b.label)
                 pred_btn.click().run()
                 self.assertFalse(at.exception)
 
@@ -67,11 +82,11 @@ class TestStreamlitApp(unittest.TestCase):
         at.run()
 
         at.selectbox[0].select("Normal").run()
-        [b for b in at.button if "Load" in b.label][0].click().run()
+        next(b for b in at.button if "Load" in b.label).click().run()
 
         # Manually edit irradiance to a clearly different reading
         at.number_input[0].set_value(955.724).run()
-        [b for b in at.button if "Predict" in b.label][0].click().run()
+        next(b for b in at.button if "Predict" in b.label).click().run()
         self.assertFalse(at.exception)
 
         # Should NOT falsely display "matches/does not match true class: Normal"
@@ -91,7 +106,7 @@ class TestStreamlitApp(unittest.TestCase):
             self.assertFalse(at.exception)
             self.assertEqual(len(at.number_input), 6)
 
-            [b for b in at.button if "Predict" in b.label][0].click().run()
+            next(b for b in at.button if "Predict" in b.label).click().run()
             self.assertFalse(at.exception)
             self.assertTrue(any("Short-Circuit" in m.value for m in at.markdown))
         finally:

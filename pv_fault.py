@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import re
@@ -13,13 +14,15 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from pv_evaluation import ENGINEERED_FEATURES, add_engineered_features
+
 # Configure local caches before importing TensorFlow to avoid permission issues on restricted hosts.
 BASE_DIR = Path(__file__).resolve().parent
 os.environ.setdefault("KERAS_HOME", str(BASE_DIR / ".keras"))
 os.environ.setdefault("MPLCONFIGDIR", str(BASE_DIR / ".cache" / "matplotlib"))
 os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
 
-import tensorflow as tf  # noqa: E402
+import tensorflow as tf
 
 CLASS_NAMES = [
     "Normal",
@@ -104,11 +107,19 @@ class PredictionResult:
     probabilities: np.ndarray
 
 
-def load_assets(base_dir: Path | str = BASE_DIR) -> tuple[Any, Any]:
-    """Load the trained Keras model and fitted StandardScaler from disk."""
+V3_MODEL_FILENAME = "solar_pv_ann_v3_engineered.keras"
+V3_SCALER_FILENAME = "solar_pv_scaler_v3_engineered.pkl"
+
+
+def load_assets(
+    base_dir: Path | str = BASE_DIR,
+    model_filename: str = "solar_pv_ann.keras",
+    scaler_filename: str = "solar_pv_scaler.pkl",
+) -> tuple[Any, Any]:
+    """Load a trained Keras model and fitted StandardScaler from disk."""
     root = Path(base_dir)
-    model_path = root / "solar_pv_ann.keras"
-    scaler_path = root / "solar_pv_scaler.pkl"
+    model_path = root / model_filename
+    scaler_path = root / scaler_filename
     if not model_path.exists():
         raise FileNotFoundError(f"Model file not found: {model_path}")
     if not scaler_path.exists():
@@ -116,6 +127,36 @@ def load_assets(base_dir: Path | str = BASE_DIR) -> tuple[Any, Any]:
     model = tf.keras.models.load_model(model_path)
     scaler = joblib.load(scaler_path)
     return model, scaler
+
+
+def load_v3_assets(base_dir: Path | str = BASE_DIR) -> tuple[Any, Any]:
+    """Load the Phase 3 11-feature engineered ANN and scaler artifacts."""
+    return load_assets(
+        base_dir=base_dir,
+        model_filename=V3_MODEL_FILENAME,
+        scaler_filename=V3_SCALER_FILENAME,
+    )
+
+
+def _prepare_model_input_df(base_df: pd.DataFrame, scaler: Any) -> pd.DataFrame:
+    """Align validated 6-feature rows to either the 6-feature or 11-feature scaler contract."""
+    feature_names = list(getattr(scaler, "feature_names_in_", []))
+    n_features = getattr(scaler, "n_features_in_", len(feature_names) or len(FEATURES))
+
+    if feature_names == ENGINEERED_FEATURES or n_features == len(ENGINEERED_FEATURES):
+        if feature_names and feature_names != ENGINEERED_FEATURES:
+            raise ValueError(
+                f"Scaler feature order {feature_names} does not match {ENGINEERED_FEATURES}."
+            )
+        return add_engineered_features(base_df)[ENGINEERED_FEATURES]
+
+    if n_features == len(FEATURES) and (not feature_names or feature_names == FEATURES):
+        return base_df[FEATURES]
+
+    raise ValueError(
+        f"Unsupported scaler feature contract: n_features_in_={n_features}, "
+        f"feature_names_in_={feature_names}."
+    )
 
 
 def _run_model(model: Any, scaled: np.ndarray) -> np.ndarray:
@@ -164,7 +205,7 @@ def predict_fault(model: Any, scaler: Any, values: dict[str, float] | list[float
     validate_sensor_inputs(values)
     ordered = [float(values[f]) for f in FEATURES] if isinstance(values, dict) else [float(v) for v in values]
 
-    input_df = pd.DataFrame([ordered], columns=FEATURES)
+    input_df = _prepare_model_input_df(pd.DataFrame([ordered], columns=FEATURES), scaler)
     scaled = scaler.transform(input_df)
     probs = _run_model(model, scaled)[0]
 
@@ -225,7 +266,8 @@ def predict_batch(
 
         clean_features[feat] = numeric_col.astype(float)
 
-    scaled = scaler.transform(clean_features[FEATURES])
+    model_input_df = _prepare_model_input_df(clean_features[FEATURES], scaler)
+    scaled = scaler.transform(model_input_df)
     probs = _run_model(model, scaled)
     pred_indices = np.argmax(probs, axis=1)
     confidences = np.max(probs, axis=1) * 100.0
@@ -353,3 +395,11 @@ def load_evaluation_summary(results_path: Path | str = BASE_DIR / "results.txt")
         "feature_importance": feature_importance,
         "net_sizes": net_sizes,
     }
+
+
+def load_json_evaluation(eval_path: Path | str) -> dict[str, Any]:
+    """Load a structured Phase 1/2/3 evaluation JSON file from disk."""
+    path = Path(eval_path)
+    if not path.exists():
+        raise FileNotFoundError(f"Evaluation JSON not found: {path}")
+    return json.loads(path.read_text(encoding="utf-8"))

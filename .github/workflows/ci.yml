@@ -23,7 +23,7 @@ jobs:
           pip install -r requirements-train.txt
 
       - name: Lint with ruff
-        run: ruff check pv_fault.py app.py predict.py tests/
+        run: ruff check pv_fault.py pv_evaluation.py app.py main.py predict.py tests/
 
       - name: Run tests
         run: pytest -v

@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from pv_evaluation import ENGINEERED_FEATURES
 from pv_fault import (
     BASE_DIR,
     CLASS_NAMES,
@@ -16,6 +17,8 @@ from pv_fault import (
     FEATURES,
     load_assets,
     load_evaluation_summary,
+    load_json_evaluation,
+    load_v3_assets,
     predict_batch,
     predict_fault,
     validate_sensor_inputs,
@@ -36,9 +39,8 @@ class TestValidation(unittest.TestCase):
 
     def test_rejects_nan_and_inf(self) -> None:
         for bad in (float("nan"), float("inf"), float("-inf")):
-            with self.subTest(bad=bad):
-                with self.assertRaises(ValueError):
-                    validate_sensor_inputs({**DEFAULT_VALUES, "irr": bad})
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                validate_sensor_inputs({**DEFAULT_VALUES, "irr": bad})
 
     def test_rejects_physical_out_of_bounds(self) -> None:
         with self.assertRaises(ValueError):
@@ -134,13 +136,79 @@ class TestEvaluationSync(unittest.TestCase):
         self.assertEqual(len(summary["feature_importance"]), 6)
         self.assertAlmostEqual(summary["final_val_acc"], 0.986, places=3)
 
-    def test_readme_matches_results_txt(self) -> None:
-        summary = load_evaluation_summary(BASE_DIR / "results.txt")
+    def test_readme_matches_evaluation_artifacts(self) -> None:
         readme = (BASE_DIR / "README.md").read_text(encoding="utf-8")
-        acc_str = f"{summary['test_accuracy'] * 100:.2f}%"
-        self.assertIn(acc_str, readme)
+
+        # Legacy V1 results.txt reference remains accurately cited
+        summary = load_evaluation_summary(BASE_DIR / "results.txt")
+        self.assertIn(f"{summary['test_accuracy'] * 100:.2f}%", readme)
         self.assertIn(f"{summary['correct_samples']:,} / {summary['total_samples']:,}", readme)
         self.assertIn(f"{summary['normal_shadow_errors']} of {summary['total_errors']}", readme)
+
+        # Phase 1-3 structured JSON metrics remain synchronized with README.md
+        ev1 = load_json_evaluation(BASE_DIR / "evaluation.json")
+        ev2 = load_json_evaluation(BASE_DIR / "evaluation_v2.json")
+        ev3 = load_json_evaluation(BASE_DIR / "evaluation_v3_engineered.json")
+
+        self.assertIn(f"{ev1['test_metrics']['accuracy'] * 100:.2f}%", readme)
+        self.assertIn(f"{ev1['test_metrics']['macro_f1']:.4f}", readme)
+        self.assertIn(f"{ev2['test_metrics']['accuracy'] * 100:.2f}%", readme)
+        self.assertIn(f"{ev2['test_metrics']['macro_f1']:.4f}", readme)
+        self.assertIn(
+            f"{ev2['test_metrics']['normal_shadow_errors']['normal_to_shadowing']:,}",
+            readme,
+        )
+
+        v3_val = ev3["selected_model_validation_metrics"]
+        self.assertFalse(ev3["test_set_evaluated"])
+        self.assertIn(f"{v3_val['accuracy'] * 100:.2f}%", readme)
+        self.assertIn(f"{v3_val['macro_f1']:.4f}", readme)
+        self.assertIn(f"{v3_val['macro_pr_auc']:.4f}", readme)
+        self.assertIn(f"{v3_val['normal_shadow_errors']['normal_to_shadowing']:,}", readme)
+        self.assertIn("test_set_evaluated: false", readme)
+
+
+class TestV3EngineeredContract(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.model, cls.scaler = load_v3_assets(BASE_DIR)
+
+    def test_v3_scaler_and_model_shapes(self) -> None:
+        self.assertEqual(self.scaler.n_features_in_, len(ENGINEERED_FEATURES))
+        self.assertEqual(list(self.scaler.feature_names_in_), ENGINEERED_FEATURES)
+        self.assertEqual(self.model.input_shape, (None, len(ENGINEERED_FEATURES)))
+        self.assertEqual(self.model.output_shape, (None, len(CLASS_NAMES)))
+        self.assertEqual(self.model.count_params(), 997)
+
+    def test_v3_single_and_batch_predictions(self) -> None:
+        res1 = predict_fault(self.model, self.scaler, DEFAULT_VALUES)
+        res2 = predict_fault(self.model, self.scaler, [DEFAULT_VALUES[f] for f in FEATURES])
+        self.assertEqual(res1.predicted_class, "Short-Circuit")
+        self.assertTrue(math.isclose(float(res1.probabilities.sum()), 1.0, rel_tol=1e-5, abs_tol=1e-5))
+        np.testing.assert_allclose(res1.probabilities, res2.probabilities, rtol=1e-6, atol=1e-6)
+
+        df = pd.read_csv(BASE_DIR / "samples.csv")
+        out, warnings = predict_batch(self.model, self.scaler, df)
+        self.assertEqual(warnings, [])
+        self.assertEqual(len(out), len(df))
+        self.assertTrue(out["match"].all())
+
+    def test_load_v3_json_evaluation(self) -> None:
+        ev3 = load_json_evaluation(BASE_DIR / "evaluation_v3_engineered.json")
+        self.assertFalse(ev3["test_set_evaluated"])
+        self.assertEqual(ev3["artifacts_saved"]["feature_cols"], ENGINEERED_FEATURES)
+
+    def test_predict_cli_supports_v1_v2_v3(self) -> None:
+        from predict import load_model_for_version
+
+        expected_dims = {"v1": (6, 837), "v2": (6, 2693), "v3": (11, 997)}
+        for ver, (n_feat, params) in expected_dims.items():
+            with self.subTest(version=ver):
+                m, s = load_model_for_version(ver, BASE_DIR)
+                self.assertEqual(s.n_features_in_, n_feat)
+                self.assertEqual(m.count_params(), params)
+                res = predict_fault(m, s, DEFAULT_VALUES)
+                self.assertEqual(res.predicted_class, "Short-Circuit")
 
 
 if __name__ == "__main__":

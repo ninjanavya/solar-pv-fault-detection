@@ -1,0 +1,1264 @@
+{
+  "generated_at_utc": "2026-12-06T17:04:59.865992+00:00",
+  "mode": "phase3_feature_engineering_validation_only",
+  "test_set_evaluated": false,
+  "generalization_note": "Phase 3 compares feature sets strictly on the natural-distribution validation split (val_days=[6, 9, 14]). The test set (test_days=[7, 10, 15]) was never transformed, inspected, or evaluated. Validation improvements alone do not establish test-set generalization.",
+  "artifacts_saved": {
+    "model_path": "solar_pv_ann_v3_engineered.keras",
+    "scaler_path": "solar_pv_scaler_v3_engineered.pkl",
+    "evaluation_path": "evaluation_v3_engineered.json",
+    "selected_name": "candidate_11_engineered_32_16",
+    "feature_cols": [
+      "irr",
+      "pvt",
+      "idc1",
+      "idc2",
+      "vdc1",
+      "vdc2",
+      "v_diff",
+      "i_diff",
+      "p1",
+      "p2",
+      "p_diff"
+    ],
+    "trainable_params": 997,
+    "phase2_artifacts_preserved": [
+      "solar_pv_ann.keras",
+      "solar_pv_scaler.pkl",
+      "solar_pv_ann_v2.keras",
+      "solar_pv_scaler_v2.pkl",
+      "samples.csv",
+      "results.txt",
+      "evaluation.json",
+      "evaluation_v2.json"
+    ]
+  },
+  "derived_features_definition": {
+    "base_features": [
+      "irr",
+      "pvt",
+      "idc1",
+      "idc2",
+      "vdc1",
+      "vdc2"
+    ],
+    "derived_features": [
+      "v_diff",
+      "i_diff",
+      "p1",
+      "p2",
+      "p_diff"
+    ],
+    "engineered_features": [
+      "irr",
+      "pvt",
+      "idc1",
+      "idc2",
+      "vdc1",
+      "vdc2",
+      "v_diff",
+      "i_diff",
+      "p1",
+      "p2",
+      "p_diff"
+    ],
+    "formulas": {
+      "v_diff": "vdc1 - vdc2",
+      "i_diff": "idc1 - idc2",
+      "p1": "idc1 * vdc1",
+      "p2": "idc2 * vdc2",
+      "p_diff": "p1 - p2"
+    }
+  },
+  "scaler_fit_policy": {
+    "fit_on": "train_df_only",
+    "fit_rows": 857533,
+    "features": [
+      "irr",
+      "pvt",
+      "idc1",
+      "idc2",
+      "vdc1",
+      "vdc2",
+      "v_diff",
+      "i_diff",
+      "p1",
+      "p2",
+      "p_diff"
+    ],
+    "mean": [
+      249.701481,
+      20.512465,
+      2.183415,
+      1.897611,
+      133.830049,
+      133.788026,
+      0.042023,
+      0.285804,
+      585.569149,
+      514.24586,
+      71.323289
+    ],
+    "scale": [
+      349.345158,
+      13.820948,
+      3.138644,
+      2.99266,
+      137.554215,
+      138.636953,
+      25.066847,
+      1.094197,
+      855.316032,
+      812.102641,
+      294.253249
+    ]
+  },
+  "training_config": {
+    "seed": 42,
+    "epochs_max": 40,
+    "batch_size": 256,
+    "controlled_architecture": [
+      64,
+      32
+    ],
+    "early_stopping": {
+      "monitor": "val_loss",
+      "patience": 6,
+      "restore_best_weights": true
+    },
+    "selection_criterion": "highest (val_macro_f1, val_macro_pr_auc, -val_loss) among 11-feature models on val_df only"
+  },
+  "split": {
+    "strategy": "nighttime_midpoint_solar_day_block_split",
+    "train_days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      8,
+      11,
+      12,
+      13
+    ],
+    "val_days": [
+      6,
+      9,
+      14
+    ],
+    "test_days_untouched": [
+      7,
+      10,
+      15
+    ],
+    "overlapping_rows_across_splits": 0,
+    "min_cross_split_night_buffer_rows": 41906,
+    "train_natural_rows": 857533,
+    "val_natural_rows": 259034
+  },
+  "training_balancing_policy": {
+    "applied_to": "train_only",
+    "max_per_class_cap": null,
+    "per_class_caps": {
+      "Normal": 60000,
+      "Shadowing": 15000
+    },
+    "class_weight_power": 0.5,
+    "replace": false,
+    "seed": 42,
+    "before_counts": {
+      "Normal": 721980,
+      "Short-Circuit": 3638,
+      "Degradation": 5406,
+      "Open-Circuit": 3613,
+      "Shadowing": 122896
+    },
+    "after_counts": {
+      "Normal": 60000,
+      "Short-Circuit": 3638,
+      "Degradation": 5406,
+      "Open-Circuit": 3613,
+      "Shadowing": 15000
+    },
+    "total_training_rows_after": 87657,
+    "duplicate_rows_after": 0,
+    "class_weights": {
+      "Normal": 0.345597,
+      "Short-Circuit": 1.403506,
+      "Degradation": 1.15135,
+      "Open-Circuit": 1.408353,
+      "Shadowing": 0.691194
+    }
+  },
+  "ablation_study_validation": [
+    {
+      "name": "ablation_6_features",
+      "controlled_ablation": true,
+      "is_full_engineered": false,
+      "feature_count": 6,
+      "feature_cols": [
+        "irr",
+        "pvt",
+        "idc1",
+        "idc2",
+        "vdc1",
+        "vdc2"
+      ],
+      "hidden_layers": [
+        64,
+        32
+      ],
+      "trainable_params": 2693,
+      "epochs_ran": 23,
+      "train_seconds": 25.57,
+      "val_accuracy": 0.980076,
+      "val_macro_f1": 0.977175,
+      "val_macro_pr_auc": 0.987175,
+      "val_loss": 0.067411,
+      "val_normal_to_shadowing_errors": 2895,
+      "val_shadowing_to_degradation_errors": 63,
+      "val_degradation_to_shadowing_errors": 0
+    },
+    {
+      "name": "ablation_8_diff_features",
+      "controlled_ablation": true,
+      "is_full_engineered": false,
+      "feature_count": 8,
+      "feature_cols": [
+        "irr",
+        "pvt",
+        "idc1",
+        "idc2",
+        "vdc1",
+        "vdc2",
+        "v_diff",
+        "i_diff"
+      ],
+      "hidden_layers": [
+        64,
+        32
+      ],
+      "trainable_params": 2821,
+      "epochs_ran": 40,
+      "train_seconds": 43.43,
+      "val_accuracy": 0.995564,
+      "val_macro_f1": 0.989493,
+      "val_macro_pr_auc": 0.995953,
+      "val_loss": 0.016947,
+      "val_normal_to_shadowing_errors": 527,
+      "val_shadowing_to_degradation_errors": 52,
+      "val_degradation_to_shadowing_errors": 0
+    },
+    {
+      "name": "ablation_11_engineered_64_32",
+      "controlled_ablation": true,
+      "is_full_engineered": true,
+      "feature_count": 11,
+      "feature_cols": [
+        "irr",
+        "pvt",
+        "idc1",
+        "idc2",
+        "vdc1",
+        "vdc2",
+        "v_diff",
+        "i_diff",
+        "p1",
+        "p2",
+        "p_diff"
+      ],
+      "hidden_layers": [
+        64,
+        32
+      ],
+      "trainable_params": 3013,
+      "epochs_ran": 40,
+      "train_seconds": 46.95,
+      "val_accuracy": 0.997537,
+      "val_macro_f1": 0.99132,
+      "val_macro_pr_auc": 0.996404,
+      "val_loss": 0.010217,
+      "val_normal_to_shadowing_errors": 156,
+      "val_shadowing_to_degradation_errors": 52,
+      "val_degradation_to_shadowing_errors": 0
+    },
+    {
+      "name": "candidate_11_engineered_32_16",
+      "controlled_ablation": false,
+      "is_full_engineered": true,
+      "feature_count": 11,
+      "feature_cols": [
+        "irr",
+        "pvt",
+        "idc1",
+        "idc2",
+        "vdc1",
+        "vdc2",
+        "v_diff",
+        "i_diff",
+        "p1",
+        "p2",
+        "p_diff"
+      ],
+      "hidden_layers": [
+        32,
+        16
+      ],
+      "trainable_params": 997,
+      "epochs_ran": 40,
+      "train_seconds": 48.0,
+      "val_accuracy": 0.997823,
+      "val_macro_f1": 0.992079,
+      "val_macro_pr_auc": 0.995256,
+      "val_loss": 0.008272,
+      "val_normal_to_shadowing_errors": 183,
+      "val_shadowing_to_degradation_errors": 56,
+      "val_degradation_to_shadowing_errors": 0
+    }
+  ],
+  "shadowing_vs_degradation_validation_comparison": {
+    "baseline_6_features": {
+      "val_macro_f1": 0.977175,
+      "val_normal_to_shadowing_errors": 2895,
+      "val_shadowing_to_degradation_errors": 63,
+      "val_degradation_to_shadowing_errors": 0,
+      "shadowing": {
+        "class_id": 4,
+        "precision": 0.919877,
+        "recall": 0.936702,
+        "f1": 0.928213,
+        "pr_auc": 0.97001,
+        "support": 35483
+      },
+      "degradation": {
+        "class_id": 2,
+        "precision": 0.980799,
+        "recall": 0.997888,
+        "f1": 0.98927,
+        "pr_auc": 0.977046,
+        "support": 3788
+      }
+    },
+    "diff_8_features": {
+      "val_macro_f1": 0.989493,
+      "val_normal_to_shadowing_errors": 527,
+      "val_shadowing_to_degradation_errors": 52,
+      "val_degradation_to_shadowing_errors": 0,
+      "shadowing": {
+        "class_id": 4,
+        "precision": 0.985116,
+        "recall": 0.982978,
+        "f1": 0.984045,
+        "pr_auc": 0.997328,
+        "support": 35483
+      },
+      "degradation": {
+        "class_id": 2,
+        "precision": 0.986412,
+        "recall": 0.996568,
+        "f1": 0.991464,
+        "pr_auc": 0.982842,
+        "support": 3788
+      }
+    },
+    "engineered_11_features_controlled": {
+      "val_macro_f1": 0.99132,
+      "val_normal_to_shadowing_errors": 156,
+      "val_shadowing_to_degradation_errors": 52,
+      "val_degradation_to_shadowing_errors": 0,
+      "shadowing": {
+        "class_id": 4,
+        "precision": 0.995565,
+        "recall": 0.986867,
+        "f1": 0.991197,
+        "pr_auc": 0.998735,
+        "support": 35483
+      },
+      "degradation": {
+        "class_id": 2,
+        "precision": 0.986412,
+        "recall": 0.996568,
+        "f1": 0.991464,
+        "pr_auc": 0.983308,
+        "support": 3788
+      }
+    }
+  },
+  "phase2_baseline_reference_validation": {
+    "source_file": "evaluation_v2.json",
+    "selected_candidate": "ann_64_32_prior_cap60k_sqrt_cw",
+    "validation_metrics": {
+      "samples": 259034,
+      "correct": 255638,
+      "total_errors": 3396,
+      "accuracy": 0.98689,
+      "macro_precision": 0.970665,
+      "macro_recall": 0.995281,
+      "macro_f1": 0.982535,
+      "macro_pr_auc": 0.992961,
+      "weighted_precision": 0.987852,
+      "weighted_recall": 0.98689,
+      "weighted_f1": 0.987111,
+      "weighted_pr_auc": 0.998754,
+      "normal_shadow_errors": {
+        "normal_to_shadowing": 3184,
+        "shadowing_to_normal": 95,
+        "combined": 3279
+      },
+      "per_class": {
+        "Normal": {
+          "class_id": 0,
+          "precision": 0.999557,
+          "recall": 0.985334,
+          "f1": 0.992395,
+          "pr_auc": 0.99988,
+          "support": 217378
+        },
+        "Short-Circuit": {
+          "class_id": 1,
+          "precision": 0.953883,
+          "recall": 1.0,
+          "f1": 0.976398,
+          "pr_auc": 0.997835,
+          "support": 1179
+        },
+        "Degradation": {
+          "class_id": 2,
+          "precision": 0.985125,
+          "recall": 0.996568,
+          "f1": 0.990814,
+          "pr_auc": 0.972435,
+          "support": 3788
+        },
+        "Open-Circuit": {
+          "class_id": 3,
+          "precision": 0.997519,
+          "recall": 1.0,
+          "f1": 0.998758,
+          "pr_auc": 0.999999,
+          "support": 1206
+        },
+        "Shadowing": {
+          "class_id": 4,
+          "precision": 0.917239,
+          "recall": 0.994504,
+          "f1": 0.95431,
+          "pr_auc": 0.994656,
+          "support": 35483
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Normal",
+          "Short-Circuit",
+          "Degradation",
+          "Open-Circuit",
+          "Shadowing"
+        ],
+        "counts": [
+          [
+            214190,
+            3,
+            1,
+            0,
+            3184
+          ],
+          [
+            0,
+            1179,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            11,
+            3775,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1206,
+            0
+          ],
+          [
+            95,
+            43,
+            56,
+            1,
+            35288
+          ]
+        ],
+        "row_normalized": [
+          [
+            0.985334,
+            1.4e-05,
+            5e-06,
+            0.0,
+            0.014647
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.002904,
+            0.996568,
+            0.000528,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.002677,
+            0.001212,
+            0.001578,
+            2.8e-05,
+            0.994504
+          ]
+        ]
+      },
+      "sparse_categorical_crossentropy_loss": 0.037535
+    }
+  },
+  "selected_model_validation_metrics": {
+    "samples": 259034,
+    "correct": 258470,
+    "total_errors": 564,
+    "accuracy": 0.997823,
+    "macro_precision": 0.987261,
+    "macro_recall": 0.997076,
+    "macro_f1": 0.992079,
+    "macro_pr_auc": 0.995256,
+    "weighted_precision": 0.99783,
+    "weighted_recall": 0.997823,
+    "weighted_f1": 0.997823,
+    "weighted_pr_auc": 0.999582,
+    "normal_shadow_errors": {
+      "normal_to_shadowing": 183,
+      "shadowing_to_normal": 272,
+      "combined": 455
+    },
+    "per_class": {
+      "Normal": {
+        "class_id": 0,
+        "precision": 0.998749,
+        "recall": 0.999154,
+        "f1": 0.998951,
+        "pr_auc": 0.999987,
+        "support": 217378
+      },
+      "Short-Circuit": {
+        "class_id": 1,
+        "precision": 0.960098,
+        "recall": 1.0,
+        "f1": 0.979643,
+        "pr_auc": 0.994504,
+        "support": 1179
+      },
+      "Degradation": {
+        "class_id": 2,
+        "precision": 0.985125,
+        "recall": 0.996568,
+        "f1": 0.990814,
+        "pr_auc": 0.982738,
+        "support": 3788
+      },
+      "Open-Circuit": {
+        "class_id": 3,
+        "precision": 0.997519,
+        "recall": 1.0,
+        "f1": 0.998758,
+        "pr_auc": 1.0,
+        "support": 1206
+      },
+      "Shadowing": {
+        "class_id": 4,
+        "precision": 0.994816,
+        "recall": 0.989657,
+        "f1": 0.99223,
+        "pr_auc": 0.999051,
+        "support": 35483
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Normal",
+        "Short-Circuit",
+        "Degradation",
+        "Open-Circuit",
+        "Shadowing"
+      ],
+      "counts": [
+        [
+          217194,
+          0,
+          1,
+          0,
+          183
+        ],
+        [
+          0,
+          1179,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          11,
+          3775,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1206,
+          0
+        ],
+        [
+          272,
+          38,
+          56,
+          1,
+          35116
+        ]
+      ],
+      "row_normalized": [
+        [
+          0.999154,
+          0.0,
+          5e-06,
+          0.0,
+          0.000842
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.002904,
+          0.996568,
+          0.000528,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.007666,
+          0.001071,
+          0.001578,
+          2.8e-05,
+          0.989657
+        ]
+      ]
+    },
+    "sparse_categorical_crossentropy_loss": 0.008272
+  },
+  "arm_validation_metrics": {
+    "ablation_6_features": {
+      "samples": 259034,
+      "correct": 253873,
+      "total_errors": 5161,
+      "accuracy": 0.980076,
+      "macro_precision": 0.970306,
+      "macro_recall": 0.984243,
+      "macro_f1": 0.977175,
+      "macro_pr_auc": 0.987175,
+      "weighted_precision": 0.980259,
+      "weighted_recall": 0.980076,
+      "weighted_f1": 0.980152,
+      "weighted_pr_auc": 0.995027,
+      "normal_shadow_errors": {
+        "normal_to_shadowing": 2895,
+        "shadowing_to_normal": 2144,
+        "combined": 5039
+      },
+      "per_class": {
+        "Normal": {
+          "class_id": 0,
+          "precision": 0.990102,
+          "recall": 0.986627,
+          "f1": 0.988362,
+          "pr_auc": 0.999427,
+          "support": 217378
+        },
+        "Short-Circuit": {
+          "class_id": 1,
+          "precision": 0.963235,
+          "recall": 1.0,
+          "f1": 0.981273,
+          "pr_auc": 0.989408,
+          "support": 1179
+        },
+        "Degradation": {
+          "class_id": 2,
+          "precision": 0.980799,
+          "recall": 0.997888,
+          "f1": 0.98927,
+          "pr_auc": 0.977046,
+          "support": 3788
+        },
+        "Open-Circuit": {
+          "class_id": 3,
+          "precision": 0.997519,
+          "recall": 1.0,
+          "f1": 0.998758,
+          "pr_auc": 0.999985,
+          "support": 1206
+        },
+        "Shadowing": {
+          "class_id": 4,
+          "precision": 0.919877,
+          "recall": 0.936702,
+          "f1": 0.928213,
+          "pr_auc": 0.97001,
+          "support": 35483
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Normal",
+          "Short-Circuit",
+          "Degradation",
+          "Open-Circuit",
+          "Shadowing"
+        ],
+        "counts": [
+          [
+            214471,
+            1,
+            11,
+            0,
+            2895
+          ],
+          [
+            0,
+            1179,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            6,
+            3780,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1206,
+            0
+          ],
+          [
+            2144,
+            38,
+            63,
+            1,
+            33237
+          ]
+        ],
+        "row_normalized": [
+          [
+            0.986627,
+            5e-06,
+            5.1e-05,
+            0.0,
+            0.013318
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.001584,
+            0.997888,
+            0.000528,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.060423,
+            0.001071,
+            0.001775,
+            2.8e-05,
+            0.936702
+          ]
+        ]
+      },
+      "sparse_categorical_crossentropy_loss": 0.067411
+    },
+    "ablation_8_diff_features": {
+      "samples": 259034,
+      "correct": 257885,
+      "total_errors": 1149,
+      "accuracy": 0.995564,
+      "macro_precision": 0.98381,
+      "macro_recall": 0.99542,
+      "macro_f1": 0.989493,
+      "macro_pr_auc": 0.995953,
+      "weighted_precision": 0.995573,
+      "weighted_recall": 0.995564,
+      "weighted_f1": 0.995565,
+      "weighted_pr_auc": 0.999318,
+      "normal_shadow_errors": {
+        "normal_to_shadowing": 527,
+        "shadowing_to_normal": 508,
+        "combined": 1035
+      },
+      "per_class": {
+        "Normal": {
+          "class_id": 0,
+          "precision": 0.997663,
+          "recall": 0.997553,
+          "f1": 0.997608,
+          "pr_auc": 0.999924,
+          "support": 217378
+        },
+        "Short-Circuit": {
+          "class_id": 1,
+          "precision": 0.952342,
+          "recall": 1.0,
+          "f1": 0.97559,
+          "pr_auc": 0.999672,
+          "support": 1179
+        },
+        "Degradation": {
+          "class_id": 2,
+          "precision": 0.986412,
+          "recall": 0.996568,
+          "f1": 0.991464,
+          "pr_auc": 0.982842,
+          "support": 3788
+        },
+        "Open-Circuit": {
+          "class_id": 3,
+          "precision": 0.997519,
+          "recall": 1.0,
+          "f1": 0.998758,
+          "pr_auc": 1.0,
+          "support": 1206
+        },
+        "Shadowing": {
+          "class_id": 4,
+          "precision": 0.985116,
+          "recall": 0.982978,
+          "f1": 0.984045,
+          "pr_auc": 0.997328,
+          "support": 35483
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Normal",
+          "Short-Circuit",
+          "Degradation",
+          "Open-Circuit",
+          "Shadowing"
+        ],
+        "counts": [
+          [
+            216846,
+            5,
+            0,
+            0,
+            527
+          ],
+          [
+            0,
+            1179,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            11,
+            3775,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1206,
+            0
+          ],
+          [
+            508,
+            43,
+            52,
+            1,
+            34879
+          ]
+        ],
+        "row_normalized": [
+          [
+            0.997553,
+            2.3e-05,
+            0.0,
+            0.0,
+            0.002424
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.002904,
+            0.996568,
+            0.000528,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.014317,
+            0.001212,
+            0.001465,
+            2.8e-05,
+            0.982978
+          ]
+        ]
+      },
+      "sparse_categorical_crossentropy_loss": 0.016947
+    },
+    "ablation_11_engineered_64_32": {
+      "samples": 259034,
+      "correct": 258396,
+      "total_errors": 638,
+      "accuracy": 0.997537,
+      "macro_precision": 0.986336,
+      "macro_recall": 0.996541,
+      "macro_f1": 0.99132,
+      "macro_pr_auc": 0.996404,
+      "weighted_precision": 0.997545,
+      "weighted_recall": 0.997537,
+      "weighted_f1": 0.997535,
+      "weighted_pr_auc": 0.999564,
+      "normal_shadow_errors": {
+        "normal_to_shadowing": 156,
+        "shadowing_to_normal": 370,
+        "combined": 526
+      },
+      "per_class": {
+        "Normal": {
+          "class_id": 0,
+          "precision": 0.9983,
+          "recall": 0.999269,
+          "f1": 0.998784,
+          "pr_auc": 0.999978,
+          "support": 217378
+        },
+        "Short-Circuit": {
+          "class_id": 1,
+          "precision": 0.953883,
+          "recall": 1.0,
+          "f1": 0.976398,
+          "pr_auc": 1.0,
+          "support": 1179
+        },
+        "Degradation": {
+          "class_id": 2,
+          "precision": 0.986412,
+          "recall": 0.996568,
+          "f1": 0.991464,
+          "pr_auc": 0.983308,
+          "support": 3788
+        },
+        "Open-Circuit": {
+          "class_id": 3,
+          "precision": 0.997519,
+          "recall": 1.0,
+          "f1": 0.998758,
+          "pr_auc": 1.0,
+          "support": 1206
+        },
+        "Shadowing": {
+          "class_id": 4,
+          "precision": 0.995565,
+          "recall": 0.986867,
+          "f1": 0.991197,
+          "pr_auc": 0.998735,
+          "support": 35483
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Normal",
+          "Short-Circuit",
+          "Degradation",
+          "Open-Circuit",
+          "Shadowing"
+        ],
+        "counts": [
+          [
+            217219,
+            3,
+            0,
+            0,
+            156
+          ],
+          [
+            0,
+            1179,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            11,
+            3775,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1206,
+            0
+          ],
+          [
+            370,
+            43,
+            52,
+            1,
+            35017
+          ]
+        ],
+        "row_normalized": [
+          [
+            0.999269,
+            1.4e-05,
+            0.0,
+            0.0,
+            0.000718
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.002904,
+            0.996568,
+            0.000528,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.010428,
+            0.001212,
+            0.001465,
+            2.8e-05,
+            0.986867
+          ]
+        ]
+      },
+      "sparse_categorical_crossentropy_loss": 0.010217
+    },
+    "candidate_11_engineered_32_16": {
+      "samples": 259034,
+      "correct": 258470,
+      "total_errors": 564,
+      "accuracy": 0.997823,
+      "macro_precision": 0.987261,
+      "macro_recall": 0.997076,
+      "macro_f1": 0.992079,
+      "macro_pr_auc": 0.995256,
+      "weighted_precision": 0.99783,
+      "weighted_recall": 0.997823,
+      "weighted_f1": 0.997823,
+      "weighted_pr_auc": 0.999582,
+      "normal_shadow_errors": {
+        "normal_to_shadowing": 183,
+        "shadowing_to_normal": 272,
+        "combined": 455
+      },
+      "per_class": {
+        "Normal": {
+          "class_id": 0,
+          "precision": 0.998749,
+          "recall": 0.999154,
+          "f1": 0.998951,
+          "pr_auc": 0.999987,
+          "support": 217378
+        },
+        "Short-Circuit": {
+          "class_id": 1,
+          "precision": 0.960098,
+          "recall": 1.0,
+          "f1": 0.979643,
+          "pr_auc": 0.994504,
+          "support": 1179
+        },
+        "Degradation": {
+          "class_id": 2,
+          "precision": 0.985125,
+          "recall": 0.996568,
+          "f1": 0.990814,
+          "pr_auc": 0.982738,
+          "support": 3788
+        },
+        "Open-Circuit": {
+          "class_id": 3,
+          "precision": 0.997519,
+          "recall": 1.0,
+          "f1": 0.998758,
+          "pr_auc": 1.0,
+          "support": 1206
+        },
+        "Shadowing": {
+          "class_id": 4,
+          "precision": 0.994816,
+          "recall": 0.989657,
+          "f1": 0.99223,
+          "pr_auc": 0.999051,
+          "support": 35483
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Normal",
+          "Short-Circuit",
+          "Degradation",
+          "Open-Circuit",
+          "Shadowing"
+        ],
+        "counts": [
+          [
+            217194,
+            0,
+            1,
+            0,
+            183
+          ],
+          [
+            0,
+            1179,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            11,
+            3775,
+            2,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1206,
+            0
+          ],
+          [
+            272,
+            38,
+            56,
+            1,
+            35116
+          ]
+        ],
+        "row_normalized": [
+          [
+            0.999154,
+            0.0,
+            5e-06,
+            0.0,
+            0.000842
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.002904,
+            0.996568,
+            0.000528,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.007666,
+            0.001071,
+            0.001578,
+            2.8e-05,
+            0.989657
+          ]
+        ]
+      },
+      "sparse_categorical_crossentropy_loss": 0.008272
+    }
+  }
+}

@@ -20,6 +20,7 @@ dataset_amb.mat
 
 # Local workspace clutter / archives / old prototypes
 *.zip
+ml report final.pdf
 ml_report_final.pdf
 backend/
 frontend/
