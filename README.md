@@ -2,7 +2,7 @@
 
 > **Author:** Navya Khandelwal · **Domain:** Supervised Multi-Class Classification (Leakage-Aware Solar-Day Evaluation & Engineered ANN)
 
-[![Live Demo](https://img.shields.io/badge/🚀%20Live%20Demo-Streamlit%20Cloud-brightgreen?style=for-the-badge)](https://pv-fault-detection-dpj49atcaxkqhgmahgjxjo.streamlit.app)
+[![Live Demo](https://pv-fault-detection-dpj49atcaxkqhgmahgjxjo.streamlit.app/)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](requirements.txt)
 [![Tests](https://img.shields.io/badge/Tests-pytest%20%2B%20AppTest-success?style=for-the-badge)](tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
