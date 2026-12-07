@@ -8,6 +8,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
 > **Live Interactive Dashboard:** https://pv-fault-detection-dpj49atcaxkqhgmahgjxjo.streamlit.app
+>
+> **Project Demo:** [Watch Demo Video](Solar_PV_Fault_Detection_Demo.mp4)
 
 ---
 
