@@ -1,4 +1,4 @@
-# ☀️ Solar PV Fault Detection & Classification
+#  Solar PV Fault Detection & Classification
 
 > **Author:** Navya Khandelwal · **Domain:** Supervised Multi-Class Classification (Leakage-Aware Solar-Day Evaluation & Engineered ANN)
 
@@ -7,7 +7,7 @@
 [![Tests](https://img.shields.io/badge/Tests-pytest%20%2B%20AppTest-success?style=for-the-badge)](tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
-> 🌐 **Live Interactive Dashboard:** https://pv-fault-detection-dpj49atcaxkqhgmahgjxjo.streamlit.app
+> **Live Interactive Dashboard:** https://pv-fault-detection-dpj49atcaxkqhgmahgjxjo.streamlit.app
 
 ---
 
