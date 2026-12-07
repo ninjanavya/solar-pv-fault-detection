@@ -151,8 +151,8 @@ For historical traceability, [results.txt](results.txt) preserves the original V
 
 ### 1. Run the Streamlit Dashboard (Inference Only)
 ```bash
-git clone https://github.com/ninjanavya/pv-fault-detection.git
-cd pv-fault-detection
+git clone https://github.com/ninjanavya/solar-pv-fault-detection.git
+cd solar-pv-fault-detection
 
 python -m venv .venv
 .venv\Scripts\activate          # Windows (Linux/macOS: source .venv/bin/activate)
