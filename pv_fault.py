@@ -66,31 +66,31 @@ DEFAULT_VALUES = {
 CLASS_META = {
     "Normal": (
         "#1a7a4a",
-        "✅",
+        "",
         "The panel is operating within expected parameters.",
         "No action needed — continue routine monitoring.",
     ),
     "Short-Circuit": (
         "#c0392b",
-        "⚡",
+        "",
         "A short circuit has been detected across a string or module.",
         "Isolate the affected string immediately and inspect wiring.",
     ),
     "Degradation": (
         "#d35400",
-        "📉",
+        "",
         "Panel efficiency has gradually declined below normal levels.",
         "Schedule an inspection; consider cleaning or replacement.",
     ),
     "Open-Circuit": (
         "#6c3483",
-        "🔌",
+        "",
         "An open-circuit break is preventing current from flowing.",
         "Check connectors, fuses, and junction-box terminations.",
     ),
     "Shadowing": (
         "#b7950b",
-        "🌥️",
+        "",
         "Partial or full shading is reducing power output.",
         "Remove obstructions or add bypass diodes if recurring.",
     ),

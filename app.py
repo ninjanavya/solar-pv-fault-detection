@@ -27,7 +27,6 @@ from pv_fault import (
 
 st.set_page_config(
     page_title="Solar PV Fault Detection",
-    page_icon="☀️",
     layout="wide",
 )
 
@@ -59,7 +58,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.title("☀️ Solar PV Fault Detection")
+st.title("Solar PV Fault Detection")
 st.caption(
     "V3 Engineered ANN classifier: 6 raw sensors + 5 inter-string features (11 inputs) → 32 → 16 → 5 operating conditions"
 )
@@ -139,7 +138,7 @@ def _record_history(
 
 
 tab_predict, tab_batch, tab_perf, tab_how = st.tabs(
-    ["🔍 Predict", "📂 Batch CSV", "📊 Model Performance", "ℹ️ How It Works"]
+    ["Predict", "Batch CSV", "Model Performance", "How It Works"]
 )
 
 # ── TAB 1: INDIVIDUAL PREDICT + HISTORY ───────────────────────────────────────
@@ -157,7 +156,7 @@ with tab_predict:
             sel_row = ex_col2.selectbox("Row", row_labels, key="sel_row")
             row_idx = row_labels.index(sel_row) if row_labels else 0
 
-            if st.button("📂 Load example", width="stretch"):
+            if st.button("Load example", width="stretch"):
                 if rows.empty:
                     st.warning(f"No sample rows found for {sel_class}.")
                 else:
@@ -187,7 +186,7 @@ with tab_predict:
                 )
 
         st.write("")
-        if st.button("⚡ Predict Fault", type="primary", width="stretch"):
+        if st.button("Predict Fault", type="primary", width="stretch"):
             try:
                 range_warnings = validate_sensor_inputs(input_vals)
                 pred_res = predict_fault(model, scaler, input_vals)
@@ -217,7 +216,7 @@ with tab_predict:
         res = st.session_state["result"]
         if res is None:
             st.info(
-                "👈  **Fill in sensor readings** (or load an example) "
+                "**Fill in sensor readings** (or load an example) "
                 "and press **Predict Fault** to classify the panel condition."
             )
         else:
@@ -225,11 +224,12 @@ with tab_predict:
             conf = res["confidence"]
             probs = res["probs"]
             color, icon, meaning, action = CLASS_META[pred]
+            title_text = f"{icon} {pred}".strip()
 
             st.markdown(
                 f"""
 <div class="result-card" style="background:{color}22; border-left: 6px solid {color};">
-  <div class="result-title" style="color:{color};">{icon} {pred}</div>
+  <div class="result-title" style="color:{color};">{title_text}</div>
   <div class="result-subtitle">Softmax Score: <strong>{conf:.2f}%</strong></div>
 </div>
 """,
@@ -279,10 +279,10 @@ with tab_predict:
             true_cls = res.get("true_class")
             if true_cls:
                 if pred == true_cls:
-                    st.success(f"✅ Prediction **matches** the true class: **{true_cls}**")
+                    st.success(f"Prediction **matches** the true class: **{true_cls}**")
                 else:
                     st.error(
-                        f"❌ Prediction **does not match** the true class: "
+                        f"Prediction **does not match** the true class: "
                         f"**{true_cls}** (got **{pred}**)"
                     )
 
@@ -293,13 +293,13 @@ with tab_predict:
     if history:
         hist_df = pd.DataFrame(history)
         hist_col2.download_button(
-            "⬇️ Export History",
+            "Export History",
             data=hist_df.to_csv(index=False).encode("utf-8"),
             file_name="pv_prediction_history.csv",
             mime="text/csv",
             width="stretch",
         )
-        if hist_col3.button("🗑️ Clear History", width="stretch"):
+        if hist_col3.button("Clear History", width="stretch"):
             st.session_state["history"] = []
             st.rerun()
         st.dataframe(hist_df, hide_index=True, width="stretch")
@@ -322,13 +322,13 @@ with tab_batch:
         else pd.DataFrame([DEFAULT_VALUES], columns=FEATURES)
     )
     tpl_col1.download_button(
-        "⬇️ Download Sample CSV Template",
+        "Download Sample CSV Template",
         data=template_df.to_csv(index=False).encode("utf-8"),
         file_name="pv_batch_template.csv",
         mime="text/csv",
         width="stretch",
     )
-    if samples_df is not None and tpl_col2.button("🧪 Run Demo Batch (samples.csv)", width="stretch"):
+    if samples_df is not None and tpl_col2.button("Run Demo Batch (samples.csv)", width="stretch"):
         try:
             batch_out, batch_warn = predict_batch(model, scaler, samples_df)
             st.session_state["batch_result"] = batch_out
@@ -409,7 +409,7 @@ with tab_batch:
 
         st.dataframe(batch_res, hide_index=True, width="stretch")
         st.download_button(
-            "⬇️ Download Batch Predictions CSV",
+            "Download Batch Predictions CSV",
             data=batch_res.to_csv(index=False).encode("utf-8"),
             file_name="pv_batch_predictions.csv",
             mime="text/csv",
@@ -657,4 +657,5 @@ Dense(5,  activation='softmax')   →  85 params
 
     st.subheader("Fault Classes")
     for cls, (_, icon, meaning, action) in CLASS_META.items():
-        st.markdown(f"**{icon} {cls}** — {meaning} *Action: {action}*")
+        cls_label = f"{icon} {cls}".strip()
+        st.markdown(f"**{cls_label}** — {meaning} *Action: {action}*")
